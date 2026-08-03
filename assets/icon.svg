@@ -1,0 +1,9 @@
+<svg width="128" height="128" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+  <!-- Neutral "note card" mark. Deliberately avoids YouTube's logo/play-button
+       and its red so there's no trademark or brand-confusion risk. -->
+  <rect width="128" height="128" rx="28" fill="#181c24"/>
+  <rect x="28" y="24" width="72" height="88" rx="12" fill="#f5f7fa"/>
+  <rect x="42" y="46" width="50" height="8" rx="4" fill="#3ea6ff"/>
+  <rect x="42" y="66" width="50" height="8" rx="4" fill="#c3ccd8"/>
+  <rect x="42" y="86" width="34" height="8" rx="4" fill="#c3ccd8"/>
+</svg>

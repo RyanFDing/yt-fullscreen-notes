@@ -1,0 +1,252 @@
+/* All UI lives INSIDE the YouTube player container (#movie_player), so it stays
+   visible in fullscreen — fullscreen only shows that element and its descendants.
+
+   Theme: variables default to a dark, translucent look (the overlay sits over the
+   video). When the user's browser prefers a light color scheme we override them.
+   Everything else references the variables so both themes stay in sync. */
+
+.ytn-panel,
+.ytn-input-wrap,
+.ytn-toast {
+  --ytn-bg: rgba(18, 18, 18, 0.94);
+  --ytn-fg: #ffffff;
+  --ytn-muted: rgba(255, 255, 255, 0.5);
+  --ytn-accent: #3ea6ff;
+  --ytn-danger: #ff6b6b;
+  --ytn-btn-bg: rgba(255, 255, 255, 0.12);
+  --ytn-btn-bg-hover: rgba(255, 255, 255, 0.22);
+  --ytn-border: rgba(255, 255, 255, 0.1);
+  --ytn-row-hover: rgba(255, 255, 255, 0.06);
+  --ytn-focus: #ffd54f;
+}
+
+@media (prefers-color-scheme: light) {
+  .ytn-panel,
+  .ytn-input-wrap,
+  .ytn-toast {
+    --ytn-bg: rgba(250, 250, 250, 0.96);
+    --ytn-fg: #0f0f0f;
+    --ytn-muted: rgba(15, 15, 15, 0.55);
+    --ytn-accent: #065fd4;
+    --ytn-danger: #c00;
+    --ytn-btn-bg: rgba(0, 0, 0, 0.08);
+    --ytn-btn-bg-hover: rgba(0, 0, 0, 0.16);
+    --ytn-border: rgba(0, 0, 0, 0.12);
+    --ytn-row-hover: rgba(0, 0, 0, 0.05);
+    --ytn-focus: #0b57d0;
+  }
+}
+
+/* Visible keyboard focus for every interactive control. */
+.ytn-panel :focus-visible,
+.ytn-input-wrap :focus-visible {
+  outline: 2px solid var(--ytn-focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.ytn-visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.ytn-toast {
+  position: absolute;
+  left: 50%;
+  top: 24px;
+  transform: translateX(-50%);
+  z-index: 2147483647;
+  background: var(--ytn-bg);
+  color: var(--ytn-fg);
+  font-family: "Roboto", system-ui, -apple-system, sans-serif;
+  font-size: 13px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+}
+.ytn-toast.ytn-show { opacity: 1; }
+
+.ytn-panel {
+  position: absolute;
+  right: 16px;
+  top: 16px;
+  z-index: 2147483647;
+  width: 320px;
+  max-height: 70%;
+  display: flex;
+  flex-direction: column;
+  background: var(--ytn-bg);
+  color: var(--ytn-fg);
+  font-family: "Roboto", system-ui, -apple-system, sans-serif;
+  border-radius: 12px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+  backdrop-filter: blur(6px);
+}
+.ytn-panel.ytn-hidden { display: none; }
+
+.ytn-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--ytn-border);
+}
+.ytn-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+.ytn-header-actions { display: flex; gap: 6px; }
+.ytn-btn {
+  background: var(--ytn-btn-bg);
+  color: var(--ytn-fg);
+  border: none;
+  border-radius: 6px;
+  font-size: 12px;
+  padding: 4px 8px;
+  cursor: pointer;
+  font-family: inherit;
+}
+.ytn-btn:hover { background: var(--ytn-btn-bg-hover); }
+.ytn-btn-sm { padding: 2px 8px; font-size: 11px; }
+
+.ytn-list {
+  overflow-y: auto;
+  padding: 6px 8px;
+  flex: 1;
+}
+.ytn-empty {
+  color: var(--ytn-muted);
+  font-size: 12px;
+  padding: 12px;
+  text-align: center;
+}
+.ytn-note {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 6px 6px;
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.ytn-note:hover { background: var(--ytn-row-hover); }
+
+.ytn-ts {
+  color: var(--ytn-accent);
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+  font-weight: 600;
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: inherit;
+  font-size: 13px;
+}
+.ytn-ts:hover { text-decoration: underline; }
+.ytn-ts-static { cursor: default; } /* the timestamp shown while editing */
+.ytn-ts-static:hover { text-decoration: none; }
+
+.ytn-text { flex: 1; word-break: break-word; }
+
+.ytn-note-actions {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+.ytn-note:hover .ytn-note-actions,
+.ytn-note-actions:focus-within { opacity: 1; }
+
+.ytn-icon-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--ytn-muted);
+  font-size: 14px;
+  line-height: 1;
+  padding: 0 2px;
+  font-family: inherit;
+}
+.ytn-edit:hover { color: var(--ytn-accent); }
+.ytn-del:hover { color: var(--ytn-danger); }
+
+.ytn-edit-input {
+  flex: 1;
+  background: rgba(127, 127, 127, 0.18);
+  border: 1px solid var(--ytn-border);
+  border-radius: 6px;
+  color: var(--ytn-fg);
+  font-family: inherit;
+  font-size: 13px;
+  padding: 3px 6px;
+  outline: none;
+}
+
+.ytn-input-wrap {
+  position: absolute;
+  left: 50%;
+  bottom: 90px;
+  transform: translateX(-50%);
+  z-index: 2147483647;
+  width: 60%;
+  max-width: 640px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  background: var(--ytn-bg);
+  color: var(--ytn-fg);
+  border-radius: 10px;
+  padding: 8px 10px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+}
+.ytn-input-wrap.ytn-hidden { display: none; }
+.ytn-grip {
+  flex-shrink: 0;
+  background: none;
+  border: none;
+  color: var(--ytn-muted);
+  cursor: grab;
+  font-size: 14px;
+  line-height: 1;
+  padding: 0 2px;
+  touch-action: none; /* let pointer events drive dragging */
+  user-select: none;
+}
+.ytn-grip:active { cursor: grabbing; }
+.ytn-input-ts {
+  color: var(--ytn-accent);
+  font-family: "Roboto", system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+.ytn-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--ytn-fg);
+  font-family: "Roboto", system-ui, sans-serif;
+  font-size: 14px;
+}
+.ytn-input::placeholder { color: var(--ytn-muted); }
+.ytn-hint {
+  color: var(--ytn-muted);
+  font-size: 11px;
+  flex-shrink: 0;
+}

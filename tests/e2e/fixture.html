@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Fixture - YouTube</title>
+  <link rel="stylesheet" href="../../overlay.css" />
+  <style>
+    html, body { margin: 0; height: 100%; background: #000; }
+    #movie_player { position: relative; width: 100vw; height: 100vh; }
+    video { width: 100%; height: 100%; }
+  </style>
+</head>
+<body>
+  <div id="movie_player"><video></video></div>
+
+  <!-- A minimal chrome.storage.local stand-in (the extension APIs aren't present
+       when we load the content script directly). -->
+  <script>
+    (function () {
+      const store = {};
+      const listeners = [];
+      window.__store = store;
+      window.chrome = {
+        storage: {
+          local: {
+            get(keys, cb) {
+              const r = {};
+              if (keys == null) Object.assign(r, store);
+              else if (typeof keys === "string") r[keys] = store[keys];
+              else if (Array.isArray(keys)) keys.forEach((k) => (r[k] = store[k]));
+              else Object.keys(keys).forEach((k) => (r[k] = k in store ? store[k] : keys[k]));
+              cb && cb(r);
+            },
+            set(obj, cb) {
+              const ch = {};
+              Object.keys(obj).forEach((k) => ((ch[k] = { oldValue: store[k], newValue: obj[k] }), (store[k] = obj[k])));
+              cb && cb();
+              listeners.forEach((l) => l(ch, "local"));
+            },
+            remove(keys, cb) {
+              (Array.isArray(keys) ? keys : [keys]).forEach((k) => delete store[k]);
+              cb && cb();
+            },
+          },
+          onChanged: { addListener: (l) => listeners.push(l) },
+        },
+      };
+    })();
+  </script>
+
+  <!-- Emulate YouTube's own player shortcut: Space toggles play/pause, on the
+       document in the capture phase. The content script must shield keystrokes
+       from this while a note field is focused. -->
+  <script>
+    window.__paused = false;
+    window.__spaceCount = 0;
+    document.addEventListener(
+      "keydown",
+      (e) => {
+        if (e.code === "Space") {
+          window.__spaceCount++;
+          window.__paused = !window.__paused;
+        }
+      },
+      true
+    );
+  </script>
+
+  <script src="../../lib.js"></script>
+  <script src="../../content.js"></script>
+</body>
+</html>

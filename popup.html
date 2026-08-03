@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <style>
+    :root {
+      --bg: #1a1a1a;
+      --fg: #fff;
+      --muted: rgba(255, 255, 255, 0.6);
+      --muted-2: rgba(255, 255, 255, 0.5);
+      --accent: #3ea6ff;
+      --border: rgba(255, 255, 255, 0.1);
+      --border-2: rgba(255, 255, 255, 0.07);
+      --btn-bg: rgba(255, 255, 255, 0.14);
+      --btn-bg-hover: rgba(255, 255, 255, 0.24);
+      --kbd-bg: rgba(255, 255, 255, 0.15);
+      --focus: #ffd54f;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #ffffff;
+        --fg: #0f0f0f;
+        --muted: rgba(15, 15, 15, 0.6);
+        --muted-2: rgba(15, 15, 15, 0.5);
+        --accent: #065fd4;
+        --border: rgba(0, 0, 0, 0.12);
+        --border-2: rgba(0, 0, 0, 0.07);
+        --btn-bg: rgba(0, 0, 0, 0.08);
+        --btn-bg-hover: rgba(0, 0, 0, 0.16);
+        --kbd-bg: rgba(0, 0, 0, 0.1);
+        --focus: #0b57d0;
+      }
+    }
+    body {
+      width: 340px;
+      max-height: 480px;
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      font-size: 13px;
+    }
+    header {
+      padding: 12px 14px;
+      font-weight: 600;
+      border-bottom: 1px solid var(--border);
+    }
+    h1 { margin: 0; font-size: 14px; font-weight: 600; }
+    .hint { padding: 10px 14px; color: var(--muted); line-height: 1.4; }
+    .hint kbd {
+      background: var(--kbd-bg);
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-family: ui-monospace, monospace;
+    }
+    .settings {
+      padding: 10px 14px;
+      border-top: 1px solid var(--border-2);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .settings label { color: var(--muted); }
+    #current-key {
+      font-family: ui-monospace, monospace;
+      background: var(--kbd-bg);
+      border-radius: 4px;
+      padding: 1px 6px;
+    }
+    .video {
+      padding: 10px 14px;
+      border-top: 1px solid var(--border-2);
+    }
+    .video-title {
+      font-weight: 600;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: flex-start;
+    }
+    .video-title a { color: var(--accent); text-decoration: none; word-break: break-word; }
+    .video-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .note { display: flex; gap: 8px; padding: 3px 0; line-height: 1.35; align-items: flex-start; }
+    .ts { color: var(--accent); flex-shrink: 0; font-variant-numeric: tabular-nums; }
+    .note-text { flex: 1; word-break: break-word; }
+    .note-del {
+      background: none;
+      color: var(--muted-2);
+      padding: 0 4px;
+      font-size: 14px;
+      line-height: 1;
+      opacity: 0;
+      transition: opacity 0.12s ease;
+    }
+    .note:hover .note-del, .note-del:focus-visible { opacity: 1; }
+    .note-del:hover { background: none; color: #ff6b6b; }
+    button {
+      background: var(--btn-bg);
+      color: var(--fg);
+      border: none;
+      border-radius: 6px;
+      padding: 3px 8px;
+      cursor: pointer;
+      font-size: 12px;
+      flex-shrink: 0;
+      font-family: inherit;
+    }
+    button:hover { background: var(--btn-bg-hover); }
+    :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    .empty { padding: 20px 14px; color: var(--muted-2); text-align: center; }
+  </style>
+</head>
+<body>
+  <header><h1>YouTube Fullscreen Notes</h1></header>
+  <div class="hint">
+    On any video: <kbd id="hint-add">N</kbd> add a note ·
+    <kbd>Shift</kbd>+<kbd id="hint-toggle">N</kbd> toggle panel.
+    Click a timestamp to jump. Notes save automatically per video.
+  </div>
+  <div class="settings">
+    <label id="key-label">Capture key:</label>
+    <span id="current-key" aria-live="polite">N</span>
+    <button id="set-key" type="button" aria-describedby="key-label">Change…</button>
+    <button id="reset-key" type="button">Reset</button>
+  </div>
+  <div id="videos"></div>
+  <script src="lib.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
