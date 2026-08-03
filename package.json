@@ -26,7 +26,9 @@
     "test:unit": "node --test \"tests/unit/**/*.test.js\"",
     "test:integration": "node --test \"tests/integration/**/*.test.js\"",
     "test:e2e": "playwright test",
-    "test:all": "npm test && npm run test:e2e"
+    "test:all": "npm test && npm run test:e2e",
+    "icons": "node scripts/make-icons.js",
+    "package": "rm -f yt-fullscreen-notes-*.zip && zip -r \"yt-fullscreen-notes-v$npm_package_version.zip\" manifest.json lib.js content.js overlay.css popup.html popup.js icons -x '.*'"
   },
   "devDependencies": {
     "@playwright/test": "^1.62.1",
