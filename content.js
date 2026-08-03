@@ -1,4 +1,4 @@
-/* YouTube Fullscreen Notes — content script
+/* Fullscreen Notes for YouTube — content script
  *
  * Key ideas:
  * - All UI is appended INTO #movie_player so it renders in fullscreen (only that

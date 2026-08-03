@@ -1,11 +1,11 @@
 {
   "manifest_version": 3,
-  "name": "YouTube Fullscreen Notes",
+  "name": "Fullscreen Notes for YouTube",
   "version": "1.0.0",
   "description": "Take timestamped notes on YouTube videos without leaving fullscreen. Notes are saved per-video and export to markdown.",
   "permissions": ["storage"],
   "action": {
-    "default_title": "YouTube Notes",
+    "default_title": "Fullscreen Notes for YouTube",
     "default_popup": "popup.html",
     "default_icon": {
       "16": "icons/icon16.png",
