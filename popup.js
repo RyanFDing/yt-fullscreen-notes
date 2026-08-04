@@ -114,7 +114,9 @@ function render() {
     const container = document.getElementById("videos");
     container.innerHTML = "";
     const titles = all[TITLES_KEY] || {};
-    const keys = Object.keys(all).filter((k) => k.startsWith("ytn:") && k !== TITLES_KEY && k !== CONFIG_KEY);
+    // Only per-video note lists are arrays; settings keys (ytn:titles, ytn:config,
+    // ytn:inputPos, ytn:hidden, …) are objects/booleans and must be skipped.
+    const keys = Object.keys(all).filter((k) => k.startsWith("ytn:") && Array.isArray(all[k]));
 
     if (!keys.length) {
       const e = document.createElement("div");

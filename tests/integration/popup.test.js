@@ -51,6 +51,20 @@ test("ignores the titles and config keys when listing videos", () => {
   assert.match(window.document.getElementById("videos").textContent, /No notes yet/);
 });
 
+test("ignores non-array settings keys (ytn:hidden, ytn:inputPos) when listing", () => {
+  // Regression: these keys share the ytn: prefix but aren't note arrays, and
+  // previously caused `(all[key]||[]).slice is not a function`.
+  const { window } = setup({
+    ...noteFixture,
+    "ytn:hidden": true,
+    "ytn:inputPos": { left: 12, top: 34 },
+    "ytn:config": { code: "KeyN", label: "N" },
+  });
+  const videos = window.document.querySelectorAll(".video");
+  assert.equal(videos.length, 1, "only the real video is listed");
+  assert.equal(window.document.querySelector(".video-title a").textContent, "Great Video (2)");
+});
+
 test("renders a video using its stored title, note count, and rows", () => {
   const { window } = setup(noteFixture);
   const link = window.document.querySelector(".video-title a");
