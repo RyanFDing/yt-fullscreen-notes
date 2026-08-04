@@ -156,6 +156,51 @@ test("deleting a note removes it from storage and the list", () => {
   assert.equal(els.list.querySelector(".ytn-text").textContent, "keep");
 });
 
+test("Shift+H hides the overlay, shows the pill, and persists the preference", () => {
+  const { window, chrome, els } = setup({ "ytn:VIDX": [{ id: "x", t: 1, text: "n", created: 1 }] });
+  press(window, { code: "KeyN", key: "N", shift: true }); // open the panel first
+  assert.ok(!els.panel.classList.contains("ytn-hidden"));
+
+  press(window, { code: "KeyH", key: "H", shift: true }); // hide
+  assert.ok(els.player.classList.contains("ytn-overlay-hidden"), "overlay collapsed");
+  assert.ok(els.panel.classList.contains("ytn-hidden"), "panel closed");
+  assert.ok(!els.player.querySelector(".ytn-pill").classList.contains("ytn-hidden"), "pill visible");
+  assert.equal(chrome.__store["ytn:hidden"], true, "preference persisted");
+});
+
+test("Shift+H again restores the overlay and opens the panel", () => {
+  const { window, els } = setup({ "ytn:hidden": true, "ytn:VIDX": [{ id: "x", t: 1, text: "n", created: 1 }] });
+  assert.ok(els.player.classList.contains("ytn-overlay-hidden"), "starts hidden from stored pref");
+
+  press(window, { code: "KeyH", key: "H", shift: true }); // show
+  assert.ok(!els.player.classList.contains("ytn-overlay-hidden"), "overlay restored");
+  assert.ok(!els.panel.classList.contains("ytn-hidden"), "panel opened");
+  assert.ok(els.player.querySelector(".ytn-pill").classList.contains("ytn-hidden"), "pill hidden");
+});
+
+test("clicking the pill restores the overlay and opens the panel", () => {
+  const { els } = setup({ "ytn:hidden": true, "ytn:VIDX": [{ id: "x", t: 1, text: "n", created: 1 }] });
+  els.player.querySelector(".ytn-pill").click();
+  assert.ok(!els.player.classList.contains("ytn-overlay-hidden"));
+  assert.ok(!els.panel.classList.contains("ytn-hidden"), "panel opened from pill");
+});
+
+test("the header minimize button enters hidden mode", () => {
+  const { window, chrome, els } = setup();
+  press(window, { code: "KeyN", key: "N", shift: true }); // open panel
+  els.panel.querySelector('[data-act="hide"]').click();
+  assert.ok(els.player.classList.contains("ytn-overlay-hidden"));
+  assert.equal(chrome.__store["ytn:hidden"], true);
+});
+
+test("pressing the capture key while hidden reveals the overlay and opens capture", () => {
+  const { window, els } = setup({ "ytn:hidden": true });
+  assert.ok(els.player.classList.contains("ytn-overlay-hidden"));
+  press(window, { code: "KeyN", key: "n" }); // capture key
+  assert.ok(!els.player.classList.contains("ytn-overlay-hidden"), "revealed");
+  assert.ok(!els.inputWrap.classList.contains("ytn-hidden"), "capture box open");
+});
+
 test("live config change swaps which key opens capture", () => {
   const { window, chrome, els } = setup();
   chrome.storage.local.set({ "ytn:config": { code: "KeyJ", label: "J" } }); // fires onChanged

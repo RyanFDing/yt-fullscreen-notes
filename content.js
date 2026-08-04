@@ -20,6 +20,7 @@
   const TITLES_KEY = "ytn:titles";
   const CONFIG_KEY = "ytn:config";
   const INPUT_POS_KEY = "ytn:inputPos";
+  const HIDDEN_KEY = "ytn:hidden";
   const DEFAULT_CONFIG = { code: "KeyN", label: "N" };
 
   let currentVideoId = null;
@@ -27,7 +28,8 @@
   let editingId = null; // id of the note currently being edited inline
   let config = { ...DEFAULT_CONFIG };
   let savedInputPos = null; // { left, top } within the player, or null for default
-  let ui = null; // { panel, list, inputWrap, input, inputTs, toast }
+  let hidden = false; // "hidden mode": overlay collapsed to the pill for clean viewing
+  let ui = null; // { panel, list, inputWrap, input, inputTs, toast, pill }
 
   // ---------- helpers ----------
 
@@ -139,6 +141,7 @@
           <button class="ytn-btn" type="button" data-act="copy" aria-label="Copy notes as Markdown">Copy MD</button>
           <button class="ytn-btn" type="button" data-act="download" aria-label="Download notes as a Markdown file">Download</button>
           <button class="ytn-btn" type="button" data-act="clear" aria-label="Delete all notes for this video">Clear</button>
+          <button class="ytn-btn ytn-btn-icon" type="button" data-act="hide" aria-label="Hide notes overlay (Shift+H)" title="Hide overlay (Shift+H)">–</button>
           <button class="ytn-btn ytn-btn-icon" type="button" data-act="close" aria-label="Close notes panel">✕</button>
         </div>
       </div>
@@ -159,6 +162,15 @@
     `;
     player.appendChild(inputWrap);
 
+    // "Notes" pill: the compact restore control shown while in hidden mode, so
+    // the overlay can be brought back with a click even in fullscreen.
+    const pill = document.createElement("button");
+    pill.type = "button";
+    pill.className = "ytn-pill ytn-hidden";
+    pill.innerHTML = `<span class="ytn-pill-dot" aria-hidden="true">✎</span> Notes`;
+    pill.setAttribute("aria-label", "Show notes overlay (Shift+H)");
+    player.appendChild(pill);
+
     ui = {
       panel,
       list: panel.querySelector(".ytn-list"),
@@ -166,6 +178,7 @@
       input: inputWrap.querySelector(".ytn-input"),
       inputTs: inputWrap.querySelector(".ytn-input-ts"),
       toast,
+      pill,
     };
 
     // Header actions
@@ -173,6 +186,11 @@
     panel.querySelector('[data-act="copy"]').addEventListener("click", copyMarkdown);
     panel.querySelector('[data-act="download"]').addEventListener("click", downloadMarkdown);
     panel.querySelector('[data-act="clear"]').addEventListener("click", clearAll);
+    panel.querySelector('[data-act="hide"]').addEventListener("click", () => setHidden(true));
+    pill.addEventListener("click", () => {
+      setHidden(false);
+      togglePanel(true);
+    });
 
     // Note: keys typed in our fields (Enter/Esc + shielding from YouTube) are
     // handled centrally in onKeyDown on the window-capture phase, so nothing here.
@@ -267,6 +285,25 @@
     if (show) {
       renderList();
       ui.panel.focus();
+    }
+  }
+
+  // Reflect `hidden` in the DOM: a class on the player collapses the panel and
+  // capture box (via CSS), and the restore pill shows only while hidden.
+  function applyHidden() {
+    const player = getPlayer();
+    if (player) player.classList.toggle("ytn-overlay-hidden", hidden);
+    if (ui) ui.pill.classList.toggle("ytn-hidden", !hidden);
+  }
+
+  function setHidden(val) {
+    hidden = !!val;
+    applyHidden();
+    chrome.storage.local.set({ [HIDDEN_KEY]: hidden });
+    if (hidden) {
+      togglePanel(false);
+      hideInput();
+      showToast("Notes hidden · Shift+H to show");
     }
   }
 
@@ -548,14 +585,28 @@
     // Don't hijack keys while typing anywhere else (YouTube search, etc.).
     if (isTyping(active)) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.code !== config.code) return;
 
-    e.preventDefault();
-    e.stopPropagation();
-    if (e.shiftKey) {
-      togglePanel();
-    } else {
-      openCapture();
+    // Capture key: add a note (or, with Shift, toggle the panel). Taking an
+    // action reveals the overlay first if it was hidden.
+    if (e.code === config.code) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (hidden) setHidden(false);
+      if (e.shiftKey) togglePanel();
+      else openCapture();
+      return;
+    }
+
+    // Shift+H: hide the overlay, or restore it (and open the panel) if hidden.
+    if (e.code === "KeyH" && e.shiftKey) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (hidden) {
+        setHidden(false);
+        togglePanel(true);
+      } else {
+        setHidden(true);
+      }
     }
   }
 
@@ -576,6 +627,7 @@
     currentVideoId = id;
     editingId = null;
     buildUI();
+    applyHidden(); // reflect any persisted hidden-mode preference
     loadNotes(id, (loaded, migrated) => {
       notes = loaded;
       if (migrated) saveNotes(); // persist freshly-assigned ids
@@ -585,10 +637,15 @@
 
   // Live-update when the hotkey config changes from the popup.
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (area === "local" && changes[CONFIG_KEY]) {
+    if (area !== "local") return;
+    if (changes[CONFIG_KEY]) {
       const c = changes[CONFIG_KEY].newValue;
       config = c && c.code ? { code: c.code, label: c.label || c.code } : { ...DEFAULT_CONFIG };
       renderList(); // refresh the empty-state hint
+    }
+    if (changes[HIDDEN_KEY]) {
+      hidden = !!changes[HIDDEN_KEY].newValue;
+      applyHidden();
     }
   });
 
@@ -608,9 +665,11 @@
   window.addEventListener("keyup", shieldOurFieldEvent, true);
   window.addEventListener("keypress", shieldOurFieldEvent, true);
 
-  // Restore any saved position for the note box.
-  chrome.storage.local.get(INPUT_POS_KEY, (res) => {
+  // Restore the saved note-box position and hidden-mode preference.
+  chrome.storage.local.get([INPUT_POS_KEY, HIDDEN_KEY], (res) => {
     if (res[INPUT_POS_KEY]) savedInputPos = res[INPUT_POS_KEY];
+    hidden = !!res[HIDDEN_KEY];
+    if (ui) applyHidden();
   });
 
   // Load config first, then wait for the player to exist and init.

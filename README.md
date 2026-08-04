@@ -12,6 +12,8 @@ fullscreen. Notes are saved per-video and export to Markdown.
 
 - **Capture timestamped notes** with a single hotkey — no need to exit fullscreen.
 - **Draggable note box** that remembers where you put it.
+- **Hide overlay** for distraction-free fullscreen viewing — collapses to a small
+  "Notes" pill you can click (or `Shift`+`H`) to bring back.
 - **Notes panel** you can toggle, with click-to-seek timestamps.
 - **Edit and delete** notes inline, or manage them from the toolbar popup.
 - **Export to Markdown** — copy to clipboard or download a `.md` file.
@@ -25,6 +27,7 @@ fullscreen. Notes are saved per-video and export to Markdown.
 | --- | --- |
 | `N` | Capture a note at the current timestamp (configurable) |
 | `Shift` + `N` | Toggle the notes panel |
+| `Shift` + `H` | Hide the overlay (collapse to the pill) / show it again |
 | `Enter` / `Esc` | Save / cancel while typing a note |
 
 Keys typed into a note field are shielded from YouTube's own shortcuts, so, for

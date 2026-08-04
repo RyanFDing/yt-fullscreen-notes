@@ -65,6 +65,24 @@ test("the note box can be dragged and its position is remembered", async ({ page
   expect(typeof pos.top).toBe("number");
 });
 
+test("Shift+H hides the overlay to a pill, and the pill brings it back", async ({ page }) => {
+  // Open the panel.
+  await page.keyboard.press("Shift+N");
+  await expect(page.locator(".ytn-panel")).toBeVisible();
+
+  // Hide everything.
+  await page.keyboard.press("Shift+H");
+  await expect(page.locator(".ytn-panel")).toBeHidden();
+  const pill = page.locator(".ytn-pill");
+  await expect(pill).toBeVisible();
+  expect(await page.evaluate(() => window.__store["ytn:hidden"])).toBe(true);
+
+  // Click the pill to restore + reopen the panel.
+  await pill.click();
+  await expect(pill).toBeHidden();
+  await expect(page.locator(".ytn-panel")).toBeVisible();
+});
+
 test("edit and delete work from the panel", async ({ page }) => {
   // Seed a note through the UI.
   await page.keyboard.press("n");
